@@ -8,5 +8,7 @@ The first sample is VP2BlinnShader, it uses blinn stock shader as hardware shade
 
 Our goal is to create a VP2BlinnTextureShader, which accepts an image as input for blinn stock shader. 
 
+[[image/ShaderBrief.png]]
+
 
 
