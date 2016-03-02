@@ -168,7 +168,7 @@ We also need to create custom mapping for shader fragment parameters.
 			mappings.append(textureSamplerMapping);
 		}
 
-We can make our shader fragment as input parameter for our stock shader in the MHWRender::MPxShaderOverride::createShaderInstance now.
+We can make our shader fragment as input parameter for our stock shader in the MPxShaderOverride::createShaderInstance now.
 
         ...
         // Create texture fragment shader
@@ -184,7 +184,7 @@ We can make our shader fragment as input parameter for our stock shader in the M
 		}
 
 
-Now, we have successfully added our shader fragment as input. Then, we need to update it properly. Maya will call MHWRender::MPxShaderOverride::updateDevice during DG evaluation. So we need to create an update function and call it during the color shader mode.
+Now, we have successfully added our shader fragment as input. Then, we need to update it properly. Maya will call MPxShaderOverride::updateDevice during DG evaluation. So we need to create an update function and call it during the color shader mode.
 
                 if (fColorShaderInstance)
 		{
@@ -196,8 +196,9 @@ Now, we have successfully added our shader fragment as input. Then, we need to u
 			updateTextureShaderFragment();
 		}
 
-updateTextureShaderFragment should be same as the normal fileTexture, except that we are going to generate default texture when file texture is not available.
-    ...
+updateTextureShaderFragment is almost the same as the fileTexture sample, except that we are going to generate default texture when file texture is not available.
+
+        ...
 	if (textureManager)
 					{
 						TRACE_API_CALLS("Accquire file texture");
@@ -260,7 +261,7 @@ updateTextureShaderFragment should be same as the normal fileTexture, except tha
 
 It seems everything has been done now. You may want to check the result in Maya. But unfortunately, it won't work. The texture is not displayed properly.
 
-Remember the uvCoord semantic we defined in our shader fragment. Although we have defined the semantic, but we need to ask Maya to provide these system parameter before it could be used. We can call MHWRenderer::MPxShaderOverride::addGeometryRequirement or MHWRenderer::MPxShaderOverride::addGeometryRequirements to let Maya provide these parameters. So we can ask Maya to provide it in the initialize.
+Remember the uvCoord semantic we defined in our shader fragment earlier? Although we have defined the semantic, but we need to ask Maya to provide these system parameter before it could be used. We can call MPxShaderOverride::addGeometryRequirement or MPxShaderOverride::addGeometryRequirements to let Maya provide these parameters. So we can call them during the initialize to let Maya provide these system parameters.
 
 		MHWRender::MVertexBufferDescriptor positionDesc(
 			empty,
