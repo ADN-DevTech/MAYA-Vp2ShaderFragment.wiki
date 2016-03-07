@@ -15,8 +15,8 @@ We can use MShaderInstance::addInputFragment and MShaderInstnace::addOutputFragm
 First, we need to get parameters of blinn stock shader to find the the parameter we need. We can use MShaderInstance::parameterList and MShaderInstance::parameterType to get parameters and their types. To add a texture for blinn stock shader, diffuseColor is the one we need. It is float4. So, we are going to add our fragment shader as input of diffuseColor.
 
 Then, we are going to create a fragment shader. We could reuse the shader fragment in the fileTexture
-
-	void initializeFragmentShaders()
+```cpp
+void initializeFragmentShaders()
 	{
 			static const MString sFragmentName("fileTexturePluginFragment");
 			static const char* sFragmentBody =
@@ -94,9 +94,9 @@ Then, we are going to create a fragment shader. We could reuse the shader fragme
 				}
 			}
 		}
-
+```
 The first two lines are creating a shader fragment called fileTexturePluginFragment, and defining the body of the fragment. In the fragment body, we define it as a ShadeFragment with three input parameters: uvCoords of float2, texture of map and textureSampler of sampler. diffuseColor is float4 parameter, so we define the output of our fragment as float4.
-
+```xml
     "<fragment uiName=\"fileTexturePluginFragment\" name=\"fileTexturePluginFragment\" type=\"plumbing\" class=\"ShadeFragment\" version=\"1.0\">"
 				"	<description><![CDATA[Simple file texture fragment]]></description>"
 				"	<properties>"
@@ -109,11 +109,11 @@ The first two lines are creating a shader fragment called fileTexturePluginFragm
 				"	<outputs>"
 				"		<float4 name=\"output\" />"
 				"	</outputs>"
-
+```
 For uvCoords, we can let Maya provide the system parameter as input value. So we define it as mayaUvCoordSemantic and varyingInputParam. For more details about maya semantics, please check "_**Varying Parameters and System Parameters**_" section in this [document](http://help.autodesk.com/view/MAYAUL/2016/ENU/?guid=__files_GUID_585F5656_4069_4D82_B9BB_3D1AB2D0DFE6_htm).
 
 Then we are going to implement the shader for different API.  We could provide same shader in different shader languages like GLSL, HLSL, Cg.
-
+```xml
      "	<implementation render=\"OGSRenderer\" language=\"HLSL\" lang_version=\"11.000000\">"
 				"		<function_name val=\"fileTexturePluginFragment\" />"
 				"		<source><![CDATA["
@@ -126,10 +126,11 @@ Then we are going to implement the shader for different API.  We could provide s
 				"} \n]]>"
 				"		</source>"
 				"	</implementation>"
+```
 For example, the code above implement a dx shader for Maya default Render(OGSRenderer). The shader source code is in the source tag. It is a texture pass through.
 
 At last, we need to register our shader fragment.
-
+```cpp
                         // Register fragments with the manager if needed			
 			MHWRender::MRenderer* theRenderer = MHWRender::MRenderer::theRenderer();
 			if (theRenderer)
@@ -151,9 +152,9 @@ At last, we need to register our shader fragment.
 					}
 				}
 			}
-
+```
 We also need to create custom mapping for shader fragment parameters.
-
+```cpp
 		void createCustomMappings()
 		{
 			// Set up some mappings for the parameters on the file texture fragment,
@@ -167,9 +168,9 @@ We also need to create custom mapping for shader fragment parameters.
 				"textureSampler", "", false, true);
 			mappings.append(textureSamplerMapping);
 		}
-
+```
 We can make our shader fragment as input parameter for our stock shader in the MPxShaderOverride::createShaderInstance now.
-
+```cpp
         ...
         // Create texture fragment shader
 		initializeFragmentShaders();		
@@ -182,10 +183,10 @@ We can make our shader fragment as input parameter for our stock shader in the M
                         // Make our shader fragment as input for diffuseColor of stock shader		
 			fColorShaderInstance->addInputFragment(fFragmentName, MString("output"), MString("diffuseColor"));
 		}
-
+```
 
 Now, we have successfully added our shader fragment as input. Then, we need to update it properly. Maya will call MPxShaderOverride::updateDevice during DG evaluation. So we need to create an update function and call it during the color shader mode.
-
+```cpp
                 if (fColorShaderInstance)
 		{
 			// Update shader to mark it as drawing with transparency or not.
@@ -195,9 +196,9 @@ Now, we have successfully added our shader fragment as input. Then, we need to u
 			// Update texture shader
 			updateTextureShaderFragment();
 		}
-
+```
 updateTextureShaderFragment is almost the same as the fileTexture sample, except that we are going to generate default texture when file texture is not available.
-
+```cpp
         ...
 	if (textureManager)
 					{
@@ -258,11 +259,11 @@ updateTextureShaderFragment is almost the same as the fileTexture sample, except
 			TRACE_API_CALLS("Update texture parameter");
 			fFragmentTextureShader->setParameter(fResolvedMapName, textureAssignment);			
 		}
-
+```
 It seems everything has been done now. You may want to check the result in Maya. But unfortunately, it won't work. The texture is not displayed properly.
 
 Remember the uvCoord semantic we defined in our shader fragment earlier? Although we have defined the semantic, but we need to ask Maya to provide these system parameter before it could be used. We can call MPxShaderOverride::addGeometryRequirement or MPxShaderOverride::addGeometryRequirements to let Maya provide these parameters. So we can call them during the initialize to let Maya provide these system parameters.
-
+```cpp
 		MHWRender::MVertexBufferDescriptor positionDesc(
 			empty,
 			MHWRender::MGeometry::kPosition,
@@ -282,7 +283,7 @@ Remember the uvCoord semantic we defined in our shader fragment earlier? Althoug
 		addGeometryRequirement(positionDesc);
 		addGeometryRequirement(normalDesc);
 		addGeometryRequirement(textureDesc);
-
+```
 Now, the vp2FileTextureFragmentShader is fully working now, enjoy:)
 
 The source code is available on the github of ADN, please visit (link) to get it.
