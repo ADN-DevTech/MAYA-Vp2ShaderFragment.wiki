@@ -286,4 +286,4 @@ addGeometryRequirement(textureDesc);
 ```
 Now, the vp2FileTextureFragmentShader is fully working now, enjoy:)
 
-The source code is available on the github of ADN, please visit (link) to get it.
+The source code is available on the github of ADN, please visit ([source code link](https://github.com/iamsleepy/Vp2ShaderFragment)) to get it.
