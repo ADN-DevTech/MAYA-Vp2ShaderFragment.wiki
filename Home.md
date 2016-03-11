@@ -2,11 +2,11 @@ Blog post page
 
 # Create shader fragments as input for stock shader and other shaders
 
-Shader fragment was introduced into Maya years ago, it is very useful for creating and extending shader features of Maya. It can be used for creating input or output for existing hardware shaders. I am going explain how it works with two samples in our devkit.
+The shader fragment feature was introduced into Maya a few years ago and it is very useful for creating and extending shader features of Maya. Shader fragments can be used for creating input or output for existing hardware shaders. I am going explain how it works with two samples in our devkit.
 
-The first sample is VP2BlinnShader, it uses blinn stock shader as hardware shader. The another one is fileTexture, it uses shader fragment to implement a fileTexture node. 
+The first sample is VP2BlinnShader and it uses blinn stock shader as hardware shader. Another sample is fileTexture and it uses shader fragment to implement a fileTexture node. 
 
-Our goal is to create a VP2BlinnTextureShader, which accepts an image as input for blinn stock shader. 
+Our goal is to create a VP2BlinnTextureShader that accepts an image as input for the blinn stock shader. 
 
 [[https://github.com/iamsleepy/Vp2ShaderFragment/blob/master/image/ShaderBrief.png|alt=Brief]]
 
@@ -14,7 +14,7 @@ We can use MShaderInstance::addInputFragment and MShaderInstnace::addOutputFragm
 
 First, we need to get parameters of blinn stock shader to find the the parameter we need. We can use MShaderInstance::parameterList and MShaderInstance::parameterType to get parameters and their types. To add a texture for blinn stock shader, diffuseColor is the one we need. It is float4. So, we are going to add our fragment shader as input of diffuseColor.
 
-Then, we are going to create a fragment shader. We could reuse the shader fragment in the fileTexture
+Then, we are going to create a fragment shader. We can reuse the shader fragment in the fileTexture
 ```cpp
 void initializeFragmentShaders()
 {
@@ -110,9 +110,9 @@ The first two lines are creating a shader fragment called fileTexturePluginFragm
 			"		<float4 name=\"output\" />"
 			"	</outputs>"
 ```
-For uvCoords, we can let Maya provide the system parameter as input value. So we define it as mayaUvCoordSemantic and varyingInputParam. For more details about maya semantics, please check "_**Varying Parameters and System Parameters**_" section in this [document](http://help.autodesk.com/view/MAYAUL/2016/ENU/?guid=__files_GUID_585F5656_4069_4D82_B9BB_3D1AB2D0DFE6_htm).
+For uvCoords, we can let Maya provide the system parameter as the input value. We can define it as mayaUvCoordSemantic and varyingInputParam. For more details about Maya semantics, please check "_**Varying Parameters and System Parameters**_" section in this [document](http://help.autodesk.com/view/MAYAUL/2016/ENU/?guid=__files_GUID_585F5656_4069_4D82_B9BB_3D1AB2D0DFE6_htm).
 
-Then we are going to implement the shader for different API.  We could provide same shader in different shader languages like GLSL, HLSL, Cg.
+Then we are going to implement the shader using a different API.  We can provide the same shader in different shader languages like GLSL, HLSL, Cg.
 ```xml
 "	<implementation render=\"OGSRenderer\" language=\"HLSL\" lang_version=\"11.000000\">"
 		"		<function_name val=\"fileTexturePluginFragment\" />"
@@ -127,9 +127,9 @@ Then we are going to implement the shader for different API.  We could provide s
 		"		</source>"
 		"	</implementation>"
 ```
-For example, the code above implement a dx shader for Maya default Render(OGSRenderer). The shader source code is in the source tag. It is a texture pass through.
+For example, the code above implements a dx shader for Maya default Renderer(OGSRenderer). The shader source code is in the source tag. It is a texture pass through.
 
-At last, we need to register our shader fragment.
+Now, we need to register our shader fragment.
 ```cpp
 // Register fragments with the manager if needed			
 MHWRender::MRenderer* theRenderer = MHWRender::MRenderer::theRenderer();
@@ -169,7 +169,7 @@ void createCustomMappings()
 	mappings.append(textureSamplerMapping);
 }
 ```
-We can make our shader fragment as input parameter for our stock shader in the MPxShaderOverride::createShaderInstance now.
+Next, we can make our shader fragment as input parameter for our stock shader in the MPxShaderOverride::createShaderInstance.
 ```cpp
 ...
 // Create texture fragment shader
@@ -185,7 +185,7 @@ if (!fColorShaderInstance)
 }
 ```
 
-Now, we have successfully added our shader fragment as input. Then, we need to update it properly. Maya will call MPxShaderOverride::updateDevice during DG evaluation. So we need to create an update function and call it during the color shader mode.
+Now, we have successfully added our shader fragment as input and we need to update it properly. Maya will call MPxShaderOverride::updateDevice during DG evaluation. So we need to create an update function and call it during the color shader mode.
 ```cpp
 if (fColorShaderInstance)
 {
@@ -197,7 +197,7 @@ if (fColorShaderInstance)
 	updateTextureShaderFragment();
 }
 ```
-updateTextureShaderFragment is almost the same as the fileTexture sample, except that we are going to generate default texture when file texture is not available.
+updateTextureShaderFragment is almost the same as the fileTexture sample, except that we are going to generate a default texture when the file texture is not available.
 ```cpp
 ...
 if (textureManager)
@@ -260,9 +260,9 @@ void assignTexture(MHWRender::MTexture* texture, MHWRender::MTextureManager *tex
 	fFragmentTextureShader->setParameter(fResolvedMapName, textureAssignment);			
 }
 ```
-It seems everything has been done now. You may want to check the result in Maya. But unfortunately, it won't work. The texture is not displayed properly.
+Most of the work has been done now and it will run in Maya. However, the texture is will likely not display properly, so there is one more step.
 
-Remember the uvCoord semantic we defined in our shader fragment earlier? Although we have defined the semantic, but we need to ask Maya to provide these system parameter before it could be used. We can call MPxShaderOverride::addGeometryRequirement or MPxShaderOverride::addGeometryRequirements to let Maya provide these parameters. So we can call them during the initialize to let Maya provide these system parameters.
+Remember the uvCoord semantic we defined in our shader fragment earlier? Although we have defined the semantic, we still need to ask Maya to provide these system parameters before it can be used. We can call MPxShaderOverride::addGeometryRequirement or MPxShaderOverride::addGeometryRequirements to tell Maya to provide these parameters. We should call them during the initialization.
 ```cpp
 MHWRender::MVertexBufferDescriptor positionDesc(
 	empty,
@@ -284,6 +284,6 @@ addGeometryRequirement(positionDesc);
 addGeometryRequirement(normalDesc);
 addGeometryRequirement(textureDesc);
 ```
-Now, the vp2FileTextureFragmentShader is fully working now, enjoy:)
+The vp2FileTextureFragmentShader is fully working now. Enjoy! :)
 
 The source code is available on the github of ADN, please visit ([source code link](https://github.com/iamsleepy/Vp2ShaderFragment)) to get it.
