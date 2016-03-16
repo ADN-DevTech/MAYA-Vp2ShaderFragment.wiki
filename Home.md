@@ -1,5 +1,3 @@
-Blog post page
-
 # Create shader fragments as input for stock shader and other shaders
 
 The shader fragment feature was introduced into Maya a few years ago and it is very useful for creating and extending shader features of Maya. Shader fragments can be used for creating input or output for existing hardware shaders. I am going explain how it works with two samples in our devkit.
@@ -286,4 +284,4 @@ addGeometryRequirement(textureDesc);
 ```
 The vp2FileTextureFragmentShader is fully working now. Enjoy! :)
 
-The source code is available on the github of ADN, please visit ([source code link](https://github.com/iamsleepy/Vp2ShaderFragment)) to get it.
+For more Maya & Motion builder blog posts, please visit our blog ([Around the corner](http://around-the-corner.typepad.com/)).
